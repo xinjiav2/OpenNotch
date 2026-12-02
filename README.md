@@ -4,7 +4,15 @@ OpenNotch is a native .NET 8 WPF utility with a top-center notch or floating isl
 
 **Collapse fix:** The island now updates the native window bounds throughout the animation and explicitly commits the compact size. If you are upgrading, exit the previous copy from the tray before launching this one.
 
-## Build and run
+## Install from GitHub Releases
+
+Download the latest release from [GitHub Releases](https://github.com/xinjiav2/OpenNotch/releases). Choose **x64** for Intel/AMD PCs or **ARM64** for Windows on Arm. Both editions bundle the .NET runtime; you do not need the SDK or a separate runtime installation.
+
+- **Setup EXE:** Installs for your Windows account without administrator rights, adds a Start menu shortcut, and registers an uninstaller. Exit OpenNotch from the tray before upgrading or uninstalling. Uninstalling preserves your settings, clipboard history and reminders.
+- **Portable EXE:** Download and run it directly; no setup or Start menu changes. Use the installer if you want the built-in Start at sign-in option, or put the portable app at a permanent path and name it OpenNotch.exe before enabling startup.
+- These builds are unsigned. See the release’s SHA256SUMS.txt to verify the files.
+
+## Build and run from source
 
 1. Use Windows 10 version 2004 (build 19041) or newer, or Windows 11. Install the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8). For Visual Studio, use VS 2022 17.8 or later with the **.NET desktop development** workload.
 2. Extract the source and open PowerShell in the directory containing the solution:
@@ -36,6 +44,16 @@ The redesign uses Apple’s [Human Interface Guidelines](https://developer.apple
 - [Live Activities](https://developer.apple.com/design/human-interface-guidelines/live-activities): put the active item on the leading side of the compact island and status on the trailing side. Reveal controls in the expanded presentation.
 - [Materials](https://developer.apple.com/design/human-interface-guidelines/materials) and [Typography](https://developer.apple.com/design/human-interface-guidelines/typography): separate navigation, controls, and content using restrained surface layers and a clear type hierarchy. Use Windows’ Segoe UI and original vector glyphs; no Apple fonts or SF Symbols are included.
 - [Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility) and [Motion](https://developer.apple.com/design/human-interface-guidelines/motion): label icon-only playback controls, provide visual focus states and a Windows high-contrast palette, and keep expansion brief and optional through Windows’ animation setting.
+
+## Build release files
+
+The NSIS source is in the installer directory. Publish each architecture with these options, substituting win-arm64 for win-x64 as needed:
+
+~~~powershell
+dotnet publish OpenNotch.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=None -p:DebugSymbols=false -p:Version=0.1.0 -o out/win-x64
+~~~
+
+Use the published OpenNotch.exe as the portable download. Compile installer/OpenNotch.nsi with NSIS 3.11+, setting ARCH, APP_EXE (absolute path to the published EXE), OUTPUT_EXE (absolute path for the setup EXE), and PRODUCT_VERSION. The installer test script takes the folder containing the four release binaries. Run it under a clean Windows profile and specify only the matching architecture unless the test PC supports both.
 
 ## Architecture and verification
 
